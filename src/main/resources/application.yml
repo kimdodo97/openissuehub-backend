@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: openissuehub
+  # ?? ??? ????
+  profiles:
+    active: local 

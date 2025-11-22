@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: openissuehub-db
+    environment:
+      POSTGRES_DB: openissuehub
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev123
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - "C:/Users/doyoungkim/Desktop/workspace/OpenIssueHub/db:/var/lib/postgresql/data"
+      - "C:/Users/doyoungkim/Desktop/workspace/OpenIssueHub/openissuehub/docker/db/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql"  # ✅ 추가
+    networks:
+      - openissuehub-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d openissuehub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: openissuehub-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: dev
+      RABBITMQ_DEFAULT_PASS: dev123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - "C:/Users/doyoungkim/Desktop/workspace/OpenIssueHub/rabbitmq:/var/lib/rabbitmq"
+    networks:
+      - openissuehub-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: openissuehub-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - "C:/Users/doyoungkim/Desktop/workspace/OpenIssueHub/redis:/data"
+    networks:
+      - openissuehub-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  openissuehub-network:
+    driver: bridge
